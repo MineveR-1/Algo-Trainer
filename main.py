@@ -17,7 +17,11 @@ left_frame = tk.Frame(game_frame)
 left_frame.pack(side="left", padx=20, pady=20)
 
 # 2. Панель навігації
-navigation_frame = tk.Frame(game_frame)
+navigation_frame = tk.Frame(
+    game_frame,
+    highlightbackground="#d3d3d3",
+    highlightthickness=2
+)
 navigation_frame.pack(side="right", fill="y", padx=(0, 20), pady=20)
 
 # 3. Довідники
@@ -483,7 +487,7 @@ back_to_menu_button = tk.Button(
 )
 
 back_to_menu_button.image = home_icon
-back_to_menu_button.pack(pady=10)
+back_to_menu_button.pack(padx=10, pady=10)
 
 buttons_frame = tk.Frame(doc_frame)
 buttons_frame.pack(pady=5)
@@ -531,3 +535,6 @@ start_button = tk.Button(
 start_button.pack(pady=30)
 
 window.mainloop()
+
+# НА ЧЕМ ЗАКОНЧИЛ: кнопка выхода в меню, фрейм навигации
+# СЛЕДУЮЩИЙ ШАГ: рефакторинг по файлам
