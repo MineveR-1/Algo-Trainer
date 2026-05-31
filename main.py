@@ -5,18 +5,24 @@ from tkinter import font
 from hints import LEVEL_HINTS
 
 window = tk.Tk()
-window.geometry("1200x950")
+window.geometry("1300x950")
 window.resizable(False, False)
 window.title("Algo-Trainer")
 
 # ІГРОВИЙ ЕКРАН
 game_frame = tk.Frame(window)
 
+# 1. Гра
 left_frame = tk.Frame(game_frame)
 left_frame.pack(side="left", padx=20, pady=20)
 
+# 2. Панель навігації
+navigation_frame = tk.Frame(game_frame)
+navigation_frame.pack(side="right", fill="y", padx=(0, 20), pady=20)
+
+# 3. Довідники
 right_frame = tk.Frame(game_frame)
-right_frame.pack(side="right", padx=20, pady=20)
+right_frame.pack(side="right", fill="both", expand=True, padx=20, pady=20)
 
 FIELD_WIDTH = 490
 FIELD_HEIGHT = 490
@@ -460,12 +466,31 @@ def input_command(cmd):
 execute_button = tk.Button(left_frame, text="Виконати код", font=("Fira Code", 14), command=button_click)
 execute_button.pack(pady=5)
 
+home_icon = tk.PhotoImage(file="icons/toHome.png").subsample(10)
+
+
+def back_to_menu():
+    game_frame.pack_forget()
+    main_menu_frame.pack(pady=100)
+
+
+back_to_menu_button = tk.Button(
+    navigation_frame,
+    image=home_icon,
+    command=back_to_menu,
+    bd=2,
+    cursor="hand2",
+)
+
+back_to_menu_button.image = home_icon
+back_to_menu_button.pack(pady=10)
+
 buttons_frame = tk.Frame(doc_frame)
 buttons_frame.pack(pady=5)
 
-# --- ГОЛОВНЕ МЕНЮ ---
+# ГОЛОВНЕ МЕНЮ
 main_menu_frame = tk.Frame(window)
-main_menu_frame.pack(pady=100)  # Великий відступ зверху, щоб було по центру
+main_menu_frame.pack(pady=100)
 
 # Заголовок програми
 title_label = tk.Label(main_menu_frame, text="— Algo-Trainer —", font=("Fira Code", 28, "bold"), fg="#2c3e50")
@@ -477,7 +502,7 @@ name_label.pack(pady=5)
 
 name_entry = tk.Entry(main_menu_frame, font=("Fira Code", 14), width=20, justify="center")
 name_entry.pack(pady=5)
-name_entry.insert(0, "Користувач")  # Дефолтне значення
+name_entry.insert(0, "Користувач") # По дефолту, якщо нічого не введено
 
 # Вибір рівня
 level_label = tk.Label(main_menu_frame, text="Оберіть рівень для старту:", font=("Fira Code", 14))
@@ -506,6 +531,3 @@ start_button = tk.Button(
 start_button.pack(pady=30)
 
 window.mainloop()
-
-# НА ЧЕМ ЗАКОНЧИЛ: доделал подсказки для уровней 3 - 9, изменил дизайн уровней
-# СЛЕДУЮЩИЙ ШАГ: загитхабить эту всю херню
