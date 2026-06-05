@@ -9,8 +9,11 @@ from hints import LEVEL_HINTS
 # ==============================================================================
 window = tk.Tk()
 window.geometry("1300x950")
-window.resizable(False, False)
+window.resizable(True, True)
+window.minsize(1024, 720)
+window.state("zoomed")
 window.title("Algo-Trainer")
+window.iconbitmap("icons/logo.ico")
 
 FIELD_WIDTH = 490
 FIELD_HEIGHT = 490
@@ -24,6 +27,7 @@ is_processing = False
 commands_queue = []
 COMMANDS_LIST = ["move_up()", "move_down()", "move_left()", "move_right()"]
 
+
 # ==============================================================================
 # 2. ЗАВАНТАЖЕННЯ ДАНИХ (РІВНІ)
 # ==============================================================================
@@ -31,6 +35,7 @@ with open("levels.json", "r") as file:
     all_levels = json.load(file)
 
 levels = list(all_levels.values())
+
 
 # ==============================================================================
 # 3. ОСНОВНІ КОНТЕЙНЕРИ (ФРЕЙМИ)
@@ -56,8 +61,10 @@ right_frame.pack(side="right", fill="both", expand=True, padx=20, pady=20)
 def calculate_coords(row, col):
     x0 = STEP_LENGTH * col + OFFSET
     y0 = STEP_LENGTH * row + OFFSET
+
     x1 = STEP_LENGTH * col + (STEP_LENGTH + OFFSET)
     y1 = STEP_LENGTH * row + (STEP_LENGTH + OFFSET)
+
     return x0, y0, x1, y1
 
 
@@ -91,6 +98,7 @@ def render_map():
                 canvas.create_rectangle(x0, y0, x1, y1, fill="white", outline="light gray")
 
     canvas.tag_raise(robot)
+
     return robot, robot_coords, finish_coords, walls
 
 
@@ -123,6 +131,7 @@ def process_game():
         if command == "up":
             future_coords = [coords_now[0], coords_now[1] - STEP_LENGTH, coords_now[2], coords_now[3] - STEP_LENGTH]
             next_coords = coords_now[1] - STEP_LENGTH
+
             if next_coords >= 0:
                 canvas.move(robot, 0, -STEP_LENGTH)
             else:
@@ -133,6 +142,7 @@ def process_game():
         elif command == "down":
             future_coords = [coords_now[0], coords_now[1] + STEP_LENGTH, coords_now[2], coords_now[3] + STEP_LENGTH]
             next_coords = coords_now[3] + STEP_LENGTH
+
             if next_coords <= FIELD_HEIGHT:
                 canvas.move(robot, 0, STEP_LENGTH)
             else:
@@ -143,6 +153,7 @@ def process_game():
         elif command == "left":
             future_coords = [coords_now[0] - STEP_LENGTH, coords_now[1], coords_now[2] - STEP_LENGTH, coords_now[3]]
             next_coords = coords_now[0] - STEP_LENGTH
+
             if next_coords >= 0:
                 canvas.move(robot, -STEP_LENGTH, 0)
             else:
@@ -153,6 +164,7 @@ def process_game():
         elif command == "right":
             future_coords = [coords_now[0] + STEP_LENGTH, coords_now[1], coords_now[2] + STEP_LENGTH, coords_now[3]]
             next_coords = coords_now[2] + STEP_LENGTH
+
             if next_coords <= FIELD_WIDTH:
                 canvas.move(robot, STEP_LENGTH, 0)
             else:
@@ -173,6 +185,7 @@ def finish_check(r_сoords, f_coords):
 
     if r_сoords == f_coords:
         is_processing = False
+
         if CURRENT_LEVEL + 1 == len(levels):
             canvas.delete("all")
             label_change("Ти пройшов всі рівні. Нові рівні в розробці!", new_color="purple")
@@ -181,13 +194,19 @@ def finish_check(r_сoords, f_coords):
             label_change("Рівень пройдено!", new_color="green")
             origin_label(2000)
             commands_queue.clear()
+
             CURRENT_LEVEL += 1
             level_playing_now.configure(text=f"Рівень №{CURRENT_LEVEL + 1}")
+
+            input_field.delete("1.0", "end-1c")
+
             hint_text = LEVEL_HINTS[CURRENT_LEVEL].replace("{USER_NAME}", USER_NAME)
             level_doc_label.configure(text=hint_text)
+
             canvas.delete("all")
             robot, robot_coords, finish_coords, walls = render_map()
             return
+
     else:
         label_change("Команди вичерпано!")
         reset_robot()
@@ -227,12 +246,15 @@ def origin_label(time):
 
 def button_click():
     global is_processing
+
     if is_processing:
         label_change("В процесі!")
         origin_label(2000)
         return
+
     is_processing = True
     code = input_field.get("1.0", "end-1c")
+
     try:
         exec(code)
         process_game()
@@ -244,17 +266,25 @@ def button_click():
 
 def start_game():
     global CURRENT_LEVEL, USER_NAME, robot, robot_coords, finish_coords, walls
+
     USER_NAME = name_entry.get().strip()
     if not USER_NAME:
         USER_NAME = "Гравець"
+
     selected_level_str = level_var.get()
     CURRENT_LEVEL = int(selected_level_str.split()[-1]) - 1
+
+    input_field.delete("1.0", "end-1c")
+
     level_playing_now.configure(text=f"Рівень №{CURRENT_LEVEL + 1}")
     level_doc_frame.configure(text=f" Завдання для {USER_NAME} ")
+
     hint_text = LEVEL_HINTS[CURRENT_LEVEL].replace("{USER_NAME}", USER_NAME)
     level_doc_label.configure(text=hint_text)
+
     main_menu_frame.pack_forget()
     game_frame.pack(fill="both", expand=True)
+
     canvas.delete("all")
     robot, robot_coords, finish_coords, walls = render_map()
 
@@ -268,17 +298,20 @@ def input_command(cmd):
     input_field.insert("insert", cmd + "\n")
 
 
-# Функції автодоповнення
 def check_intellisense(event):
     if event.keysym in ["Tab", "space", "Return", "Up", "Down", "Left", "Right"]:
         return
+
     current_line = input_field.get("insert linestart", "insert")
     words = current_line.split()
     current_word = words[-1] if words else ""
+
     intellisense_box.delete(0, tk.END)
+
     for command in COMMANDS_LIST:
         if current_word in command:
             intellisense_box.insert(tk.END, command)
+
     if intellisense_box.size() > 0 and current_word != "":
         cursor_pos = input_field.bbox("insert")
         intellisense_box.place(x=cursor_pos[0], y=cursor_pos[1] + cursor_pos[3])
@@ -289,13 +322,17 @@ def check_intellisense(event):
 def insert_intellisense(event):
     if intellisense_box.winfo_ismapped():
         suggested_word = intellisense_box.get(0)
+
         current_line = input_field.get("insert linestart", "insert")
         words = current_line.split()
         current_word = words[-1] if words else ""
+
         input_field.delete(f"insert - {len(current_word)} chars", "insert")
         input_field.insert("insert", suggested_word)
         intellisense_box.place_forget()
+
         return "break"
+
     return
 
 
@@ -303,6 +340,7 @@ def delete_word_shortcut(event):
     current_line = input_field.get("insert linestart", "insert")
     words = current_line.split()
     current_word = words[-1] if words else ""
+
     input_field.delete(f"insert - {len(current_word)} chars", "insert")
 
 
@@ -312,12 +350,14 @@ def delete_word_shortcut(event):
 # Полотно гри
 canvas = tk.Canvas(left_frame, width=FIELD_WIDTH, height=FIELD_HEIGHT, bg="white")
 canvas.pack()
+
 level_playing_now = tk.Label(canvas, text="", font=("Fira Code", 14, "bold"), bg="white")
 level_playing_now.place(x=190, y=5)
 
 # Довідник завдань
 level_doc_frame = tk.LabelFrame(right_frame, text=" Завдання ", font=("Fira Code", 16, "bold"), padx=20, pady=20)
 level_doc_frame.pack(fill="both", expand=True)
+
 level_doc_label = tk.Label(level_doc_frame, text="", font=("Fira Code", 14), justify="left", wraplength=480)
 level_doc_label.pack(anchor="nw")
 
@@ -338,10 +378,13 @@ commands_info = [
 for cmd, desc in commands_info:
     row_frame = tk.Frame(doc_frame)
     row_frame.pack(anchor="nw", padx=10)
+
     cmd_lbl = tk.Label(row_frame, text=cmd, font=("Fira Code", 14, "bold"), fg="#0052cc", cursor="hand2")
     cmd_lbl.pack(side="left")
+
     desc_lbl = tk.Label(row_frame, text=f" {desc}", font=("Fira Code", 14))
     desc_lbl.pack(side="left")
+
     cmd_lbl.bind("<Button-1>", lambda event, c=cmd: input_command(c))
 
 bottom_text = """
@@ -354,16 +397,20 @@ tk.Label(doc_frame, text=bottom_text, font=("Fira Code", 14), justify="left").pa
 
 # Поле вводу та кнопки
 text_label = tk.Label(left_frame, text="Введіть команду:", font=("Fira Code", 18))
-text_label.pack(pady=5)
+text_label.pack()
+
 warn_label = tk.Label(left_frame, font=("Fira Code", 14), fg="red", wraplength=400)
 warn_label.pack()
 
-input_field = tk.Text(left_frame, font=("Fira Code", 16), height=10, width=30)
-input_field.pack(pady=15)
+input_field = tk.Text(left_frame, font=("Fira Code", 16), height=7, width=30)
+input_field.pack(pady=5)
+
 code_font = font.Font(family="Fira Code", size=16)
 input_field.configure(tabs=(code_font.measure("    "),))
 
+# Бінди до шорткатів
 intellisense_box = tk.Listbox(input_field)
+
 input_field.bind("<KeyRelease>", check_intellisense)
 input_field.bind("<Tab>", insert_intellisense)
 input_field.bind("<Control-BackSpace>", delete_word_shortcut)
@@ -380,6 +427,7 @@ back_to_menu_button.pack(padx=10, pady=10)
 # Ініціалізація карти при старті
 robot, robot_coords, finish_coords, walls = render_map()
 
+
 # ==============================================================================
 # 7. ГОЛОВНЕ МЕНЮ ТА ЗАПУСК ЦИКЛУ
 # ==============================================================================
@@ -391,6 +439,7 @@ title_label.pack(pady=20)
 
 name_label = tk.Label(main_menu_frame, text="Введіть ваше ім'я:", font=("Fira Code", 14))
 name_label.pack(pady=5)
+
 name_entry = tk.Entry(main_menu_frame, font=("Fira Code", 14), width=20, justify="center")
 name_entry.pack(pady=5)
 name_entry.insert(0, "Користувач")
@@ -401,6 +450,7 @@ level_label.pack(pady=10)
 level_var = tk.StringVar(window)
 level_var.set("Рівень 1")
 level_options = [f"Рівень {i + 1}" for i in range(len(levels))]
+
 level_dropdown = tk.OptionMenu(main_menu_frame, level_var, *level_options)
 level_dropdown.config(font=("Fira Code", 12), width=12)
 level_dropdown.pack(pady=5)
@@ -419,5 +469,5 @@ start_button.pack(pady=30)
 
 window.mainloop()
 
-# НА ЧЕМ ЗАКОНЧИЛ: кнопка выхода в меню, фрейм навигации
-# СЛЕДУЮЩИЙ ШАГ: рефакторинг по файлам
+# НА ЧЕМ ЗАКОНЧИЛ: рефакторинг кода, компиляцию exe файла
+# СЛЕДУЮЩИЙ ШАГ: сделать иконку для программы
